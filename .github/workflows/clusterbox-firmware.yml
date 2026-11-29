@@ -219,6 +219,22 @@ jobs:
         if: env.SELF_HOSTED == 'true'
         run: sudo make package/mixtile-release/clean
 
+      - name: Drop host tool builds of an older automake (self-hosted)
+        # When the tools are rebuilt (new automake in staging_dir), a
+        # build dir configured by the previous automake still calls it
+        # (`missing automake-1.16`, seen on tools/dosfstools after an
+        # interrupted build). Remove such dirs; they are built again.
+        if: env.SELF_HOSTED == 'true'
+        run: |
+          for mk in build_dir/host/*/Makefile; do
+            [ -f "$mk" ] || continue
+            v=$(sed -n 's/^AUTOMAKE = .*automake-\([0-9][0-9.]*\).*/\1/p' "$mk" | head -n1)
+            [ -n "$v" ] || continue
+            [ -x "staging_dir/host/bin/automake-$v" ] && continue
+            echo "removing ${mk%/Makefile} (configured with automake-$v)"
+            sudo rm -rf "${mk%/Makefile}"
+          done
+
       - name: Drop images of earlier builds (self-hosted)
         if: env.SELF_HOSTED == 'true'
         run: sudo rm -rf bin/targets
