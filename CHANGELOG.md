@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-11-29
+
+v0.4.5 with the blade DHCP fix for boxes that came from the Mixtile
+firmware. Same OpenWrt base and BMC code (`omi-rc`/`openmiop-rc` of
+pcie-ep-net v0.7.2 = v0.7.1).
+
+### Changed
+
+- `omi-rc` and `openmiop` pinned to the pcie-ep-net v0.7.2 tag
+  (`ec37309`); v0.7.2 only adds the DKMS package for Mixtile OS, the BMC
+  code is unchanged from v0.7.1.
+
 ### Fixed
 
 - clusterbox `apply`: the blade DHCP pool on omi0 went to the dhcp section

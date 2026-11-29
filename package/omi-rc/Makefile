@@ -6,12 +6,12 @@ include $(INCLUDE_DIR)/kernel.mk
 # BMC never reads a blade's BAR. Replaces the userspace openmiop-rc;
 # not autoloaded: the openmiop init loads it (helper as fallback).
 PKG_NAME:=omi-rc
-PKG_VERSION:=0.7.1
+PKG_VERSION:=0.7.2
 PKG_RELEASE:=1
-PKG_SOURCE_VERSION:=0566ec30d5dfb662d159f39660b4186a3c8dc25b
+PKG_SOURCE_VERSION:=ec37309c1f1cc7f033a4e488be113668530451b0
 PKG_SOURCE:=pcie-ep-net-$(PKG_SOURCE_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/roysbike/pcie-ep-net/tar.gz/$(PKG_SOURCE_VERSION)?
-PKG_HASH:=d0cba04dfc3fdce55ccbd6aae2ec6971dbf0fcfe707ff424f712dca2dd6a0baf
+PKG_HASH:=7cc64003ea3cb7be16da0ef0f3ecd7830752cdec50a2829520f11916ab93d2ad
 PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/pcie-ep-net-$(PKG_SOURCE_VERSION)
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
