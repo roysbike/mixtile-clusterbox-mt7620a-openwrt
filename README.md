@@ -239,11 +239,18 @@ There is no separate factory image for this board.
 > [!WARNING]
 > Installing reboots the BMC, and the BMC is the PCIe root complex: every
 > blade link resets for ~150 s, and with it all traffic between the
-> blades (the blades keep power). With DRBD check that every replica has
-> `out-of-sync:0` first
-> ([LINBIT/drbd#153](https://github.com/LINBIT/drbd/issues/153)), pause
-> CloudNativePG's primary isolation check, and back up the configuration
-> (`sysupgrade -b`, SYSTEM → BACKUP).
+> blades over omi0 (the blades keep power and keep running). Back up the
+> configuration first (`sysupgrade -b`, SYSTEM → BACKUP).
+
+The firmware itself knows nothing about what runs on the blades. Only if
+the blades run a cluster that replicates over omi0, plan for the ~150 s
+outage there, for example:
+
+* DRBD: every replica at `out-of-sync:0` before the update
+  ([LINBIT/drbd#153](https://github.com/LINBIT/drbd/issues/153));
+* CloudNativePG: pause the primary isolation check
+  (`spec.probes.liveness.isolationCheck.enabled: false`) and turn it on
+  again afterwards.
 
 **From Mixtile's firmware or OpenWrt 23.05 (v0.3.0 and older).** OpenWrt
 25.12 uses `apk` instead of `opkg` and a different network layout, so

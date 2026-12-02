@@ -96,12 +96,12 @@ return view.extend({
 		});
 
 		o = s.option(form.Value, 'check_port', _('Health check port'),
-			_('TCP port probed for the online state (50000 = Talos API, 22 = SSH); 0 uses ping.'));
+			_('0 uses ping (any OS); otherwise the TCP port probed for the online state (50000 = Talos API, 22 = SSH).'));
 		o.datatype = 'port';
 		o.placeholder = '0';
+		o.value('0', _('0 (ping)'));
 		o.value('50000', '50000 (Talos API)');
 		o.value('22', '22 (SSH)');
-		o.value('0', _('0 (ping)'));
 
 		o = s.option(form.Value, 'baud', _('Console baud rate'));
 		o.datatype = 'uinteger';
