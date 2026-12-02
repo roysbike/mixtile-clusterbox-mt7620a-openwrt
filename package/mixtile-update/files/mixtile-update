@@ -131,11 +131,25 @@ repository() {
 }
 
 fetch() {
-	# fetch URL FILE: HTTPS only, certificate checked by uclient-fetch.
+	# fetch URL FILE [TIMEOUT [HEADER]]: HTTPS only, certificate checked
+	# by uclient-fetch.
 	case "$1" in https://*) ;; *) return 1 ;; esac
 	rm -f "$2.tmp"
-	uclient-fetch -q -T 60 -O "$2.tmp" "$1" >/dev/null 2>&1 && [ -s "$2.tmp" ] &&
-		mv "$2.tmp" "$2"
+	if [ -n "$4" ]; then
+		uclient-fetch -q -T "${3:-60}" --header="$4" -O "$2.tmp" "$1" >/dev/null 2>&1
+	else
+		uclient-fetch -q -T "${3:-60}" -O "$2.tmp" "$1" >/dev/null 2>&1
+	fi && [ -s "$2.tmp" ] && mv "$2.tmp" "$2" || { rm -f "$2.tmp"; return 1; }
+}
+
+# fetch_asset API_URL DOWNLOAD_URL FILE [TIMEOUT]: a release asset, first
+# through the API (api.github.com, redirected to the asset host), then
+# from its github.com download link. Since 2026-11 some networks stall
+# TLS from uclient-fetch (mbedtls) to github.com right after the
+# handshake, while api.github.com and the asset host work.
+fetch_asset() {
+	{ [ -n "$1" ] && fetch "$1" "$3" "${4:-60}" "Accept: application/octet-stream"; } ||
+		{ [ -n "$2" ] && fetch "$2" "$3" "${4:-60}"; }
 }
 
 sha256() {
@@ -389,21 +403,25 @@ cmd_check() {
 		return 0
 	fi
 
+	# asset_url NAME [FIELD]: browser_download_url, or FIELD (url = the
+	# API link of the asset).
 	asset_url() {
 		local j=0 name
 		while name=$(jget "$rel_json" "@[$best_idx].assets[$j].name") && [ -n "$name" ]; do
-			[ "$name" = "$1" ] && { jget "$rel_json" "@[$best_idx].assets[$j].browser_download_url"; return; }
+			[ "$name" = "$1" ] && { jget "$rel_json" "@[$best_idx].assets[$j].${2:-browser_download_url}"; return; }
 			j=$((j + 1))
 		done
+	}
+	get_asset() {
+		fetch_asset "$(asset_url "$1" url)" "$(asset_url "$1")" "$2"
 	}
 
 	url=$(asset_url clusterbox-firmware.json)
 	[ -n "$url" ] || fail "release $best has no clusterbox-firmware.json; it is not a ClusterBox firmware release"
 	rm -f "$MANIFEST" "$SUMS" "$SIG"
-	fetch "$url" "$MANIFEST" || fail "cannot download the release manifest"
-	fetch "$(asset_url SHA256SUMS)" "$SUMS" || fail "cannot download SHA256SUMS"
-	url=$(asset_url SHA256SUMS.sig)
-	[ -n "$url" ] && fetch "$url" "$SIG"
+	get_asset clusterbox-firmware.json "$MANIFEST" || fail "cannot download the release manifest"
+	get_asset SHA256SUMS "$SUMS" || fail "cannot download SHA256SUMS"
+	[ -n "$(asset_url SHA256SUMS.sig)" ] && get_asset SHA256SUMS.sig "$SIG"
 
 	cmp=$(ver_cmp "$best" "$cur")
 	avail=0; [ "$cmp" = 1 ] && avail=1
@@ -417,6 +435,7 @@ cmd_check() {
 	json_add_string release_notes "$body"
 	json_add_string image "$(jget "$MANIFEST" @.image)"
 	json_add_string image_url "$(asset_url "$(jget "$MANIFEST" @.image)")"
+	json_add_string image_api_url "$(asset_url "$(jget "$MANIFEST" @.image)" url)"
 	json_add_int image_size "$(jget "$MANIFEST" @.size)"
 	json_add_string image_sha256 "$(jget "$MANIFEST" @.sha256)"
 	json_add_string commit "$(jget "$MANIFEST" @.commit)"
@@ -431,9 +450,10 @@ cmd_check() {
 }
 
 cmd_download() {
-	local url size avail ver
+	local url api size avail ver
 	[ -s "$CHECK" ] || fail "run check first"
 	url=$(jget "$CHECK" @.image_url)
+	api=$(jget "$CHECK" @.image_api_url)
 	ver=$(jget "$CHECK" @.latest_version)
 	[ -n "$url" ] || fail "the release has no firmware image for this board"
 	size=$(jget "$CHECK" @.image_size)
@@ -451,12 +471,10 @@ cmd_download() {
 	lock
 	rm -f "$IMAGE" "$VERIFIED" "$VERLOG" "$WORK/image.version"
 	echo "downloading $url" > "$DLLOG"
-	if ! uclient-fetch -q -T 120 -O "$IMAGE.tmp" "$url" >/dev/null 2>&1; then
-		rm -f "$IMAGE.tmp"
+	if ! fetch_asset "$api" "$url" "$IMAGE" 120; then
 		echo "download failed" >> "$DLLOG"
 		fail "download failed"
 	fi
-	mv "$IMAGE.tmp" "$IMAGE"
 	echo "$ver" > "$WORK/image.version"
 	: > "$DLLOG"
 	json_init
