@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-12-02
+
+v0.4.6 with updates through the GitHub API, ping as the default blade
+health check and update instructions without Kubernetes assumptions. Same
+OpenWrt base and BMC code as v0.4.6.
+
 ### Changed
 
 - nodectl: the default health check of a node is ICMP ping
