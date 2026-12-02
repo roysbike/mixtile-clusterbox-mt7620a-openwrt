@@ -8,10 +8,10 @@ board, the **BMC** (a MediaTek MT7620A), is on whenever the box has power,
 whatever the blades do. This firmware replaces Mixtile's and turns the
 BMC into the one place from which the whole box is run.
 
-**Current release: [v0.4.6](https://github.com/roysbike/mixtile-clusterbox-mt7620a-openwrt/releases/tag/v0.4.6)**
-(2026-11-29): OpenWrt 25.12 (branch head after 25.12.6) with the newest 25.12 packages, Linux 6.12;
+**Current release: [v0.4.7](https://github.com/roysbike/mixtile-clusterbox-mt7620a-openwrt/releases/tag/v0.4.7)**
+(2026-12-02): OpenWrt 25.12 (branch head after 25.12.6) with the newest 25.12 packages, Linux 6.12;
 the BMC firmware of OpenMIOP Stack v0.6.x and v0.7.x. Release notes:
-[v0.4.6](release-notes/v0.4.6.md), [v0.4.5](release-notes/v0.4.5.md), [v0.4.4](release-notes/v0.4.4.md), [v0.4.3](release-notes/v0.4.3.md), [v0.4.2](release-notes/v0.4.2.md), [v0.4.1](release-notes/v0.4.1.md),
+[v0.4.7](release-notes/v0.4.7.md), [v0.4.6](release-notes/v0.4.6.md), [v0.4.5](release-notes/v0.4.5.md), [v0.4.4](release-notes/v0.4.4.md), [v0.4.3](release-notes/v0.4.3.md), [v0.4.2](release-notes/v0.4.2.md), [v0.4.1](release-notes/v0.4.1.md),
 [v0.4.0](release-notes/v0.4.0.md) ·
 [CHANGELOG.md](CHANGELOG.md).
 
@@ -48,7 +48,7 @@ replacement made of three repositories that are released together:
 | --- | --- | --- |
 | [pcie-ep-net](https://github.com/roysbike/pcie-ep-net) | the blade driver `openmiop-ep` (`omi0`), the BMC module `omi-rc`, the Blade 3 board modules | [v0.7.2](https://github.com/roysbike/pcie-ep-net/releases/tag/v0.7.2) |
 | [mixtile-talos](https://github.com/roysbike/mixtile-talos) | Talos Linux (Kubernetes) for Blade 3 with openmiop built in | [v0.7.2](https://github.com/roysbike/mixtile-talos/releases/tag/v0.7.2) (Talos v1.14.5) |
-| **mixtile-clusterbox-mt7620a-openwrt** (this one) | OpenWrt for the BMC: blade power and consoles, the BMC side of openmiop, the cluster's network edge, web UI, updates | [v0.4.6](https://github.com/roysbike/mixtile-clusterbox-mt7620a-openwrt/releases/tag/v0.4.6) (OpenWrt 25.12) |
+| **mixtile-clusterbox-mt7620a-openwrt** (this one) | OpenWrt for the BMC: blade power and consoles, the BMC side of openmiop, the cluster's network edge, web UI, updates | [v0.4.6](https://github.com/roysbike/mixtile-clusterbox-mt7620a-openwrt/releases/tag/v0.4.7) (OpenWrt 25.12) |
 
 **Versions.** The firmware has its own version numbers. The BMC side of
 openmiop (`omi-rc` and the fallback helper `openmiop-rc`) is built into
@@ -56,7 +56,7 @@ the firmware from a pinned pcie-ep-net commit (`PKG_SOURCE_VERSION` in
 `package/omi-rc` and `package/openmiop`). v0.4.0 to v0.4.2 pin pcie-ep-net v0.6.0
 (its BMC code is the same as in v0.6.1 and v0.7.0, which only changed the blade side);
 v0.4.3 pins `dd7a7a8`, v0.7.0 plus the `omi-rc` fan-in fix; v0.4.4 and v0.4.5 pin
-the v0.7.1 tag, v0.4.6 the v0.7.2 tag (same BMC code).
+the v0.7.1 tag, v0.4.6 and v0.4.7 the v0.7.2 tag (same BMC code).
 A new firmware release is needed only when the BMC side changes (`omi-rc`,
 the helper, nodectl, the web UI or the OpenWrt base).
 
@@ -137,7 +137,7 @@ pcie-ep-net v0.3).
 | `luci-app-teleport` | installs and runs a Teleport agent (`teleport-<version>-linux-mipsel.gz` from the firmware release) |
 | Tailscale, WireGuard, OpenVPN | remote access, with pages in the web UI (NETWORK → TAILSCALE, WIREGUARD, OPENVPN) and in LuCI |
 
-| v0.4.6 | |
+| v0.4.7 | |
 | --- | --- |
 | OpenWrt / kernel | 25.12 (`openwrt-25.12` head `6ad88cfb33`, after 25.12.6), Linux 6.12.116 (ramips/mt7620), packages with `apk`; packages and luci feeds at the `openwrt-25.12` heads of 2026-11-21 |
 | OpenMIOP | `omi-rc` and `openmiop-rc` from pcie-ep-net v0.7.2 (`ec37309`, BMC code as in v0.7.1, with the fan-in fix; protocol v4; push mode, gateway pull, zero-copy; root port completion timeout off) |
