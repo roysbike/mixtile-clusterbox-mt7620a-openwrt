@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- nodectl: the default health check of a node is ICMP ping
+  (`check_port '0'`) instead of a TCP connect to the Talos API port
+  50000, so blades on Mixtile OS, Debian or Ubuntu show as online too.
+  Only fresh installs get it: an update keeps `/etc/config/nodectl`. The
+  LuCI settings list ping first.
+- README: the update warning no longer reads as if every box needs DRBD
+  and CloudNativePG steps; the firmware does not touch the blades'
+  software, and those steps apply only to a cluster that replicates over
+  omi0.
+
+### Fixed
+
+- mixtile-update: release assets are downloaded through the GitHub API
+  (`Accept: application/octet-stream`, redirect to the asset host) and
+  only then through the `github.com` download link. Where `github.com`
+  stalls after the TLS handshake but `api.github.com` works, `check`
+  found the release but could not fetch its manifest, so the web UI
+  showed no update.
+
 ## [0.4.6] - 2026-11-29
 
 v0.4.5 with the blade DHCP fix for boxes that came from the Mixtile

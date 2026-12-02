@@ -233,11 +233,18 @@ UART, 1,5 Мбод) записывается `nodectl consoled` на eMMC BMC, �
 > [!WARNING]
 > Установка перезагружает BMC, а BMC — PCIe root complex: все линки
 > блейдов сбрасываются на ~150 с, а с ними весь трафик между блейдами
-> (питание блейдов остаётся). С DRBD сначала проверьте, что у каждой
-> реплики `out-of-sync:0`
-> ([LINBIT/drbd#153](https://github.com/LINBIT/drbd/issues/153)),
-> отключите проверку изоляции primary в CloudNativePG и сохраните
-> конфигурацию (`sysupgrade -b`, SYSTEM → BACKUP).
+> по omi0 (питание блейдов остаётся, они продолжают работать). Сначала
+> сохраните конфигурацию (`sysupgrade -b`, SYSTEM → BACKUP).
+
+Сама прошивка ничего не знает о том, что работает на блейдах. Только если
+на блейдах кластер, который реплицирует данные по omi0, учтите там
+перерыв ~150 с, например:
+
+* DRBD: у каждой реплики `out-of-sync:0` перед обновлением
+  ([LINBIT/drbd#153](https://github.com/LINBIT/drbd/issues/153));
+* CloudNativePG: отключите проверку изоляции primary
+  (`spec.probes.liveness.isolationCheck.enabled: false`) и включите её
+  после обновления.
 
 **С прошивки Mixtile или OpenWrt 23.05 (v0.3.0 и старше).** OpenWrt 25.12
 использует `apk` вместо `opkg` и другую раскладку сети, поэтому это
