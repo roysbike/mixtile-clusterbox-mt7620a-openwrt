@@ -201,7 +201,15 @@ jobs:
           for p in openmiop kmod-omi-rc mixtile-release mixtile-update luci-app-mixtile-update nodectl luci-app-nodectl kmod-tun \
             luci luci-app-firewall sudo bash sshpass picocom pciutils clusterbox moci moci-app-clusterbox tailscale \
             openvpn-mbedtls luci-app-openvpn kmod-wireguard wireguard-tools luci-proto-wireguard; do
-            grep -qx "CONFIG_PACKAGE_${p}=y" .config || { echo "CONFIG_PACKAGE_${p} is not enabled"; exit 1; }
+            grep -qx "CONFIG_PACKAGE_${p}=y" .config && continue
+            echo "CONFIG_PACKAGE_${p} is not enabled"
+            # Why: the package's Kconfig entry and the state of every
+            # symbol it depends on or selects.
+            awk -v s="config PACKAGE_${p}" '$0 ~ "^[ \t]*"s"$" { f = 1 } f && /^$/ { exit } f' tmp/.config-package.in |
+              tee /dev/stderr | grep -oE 'PACKAGE_[A-Za-z0-9_.+-]+' | sort -u | while read -r d; do
+                printf '%-50s %s\n' "${d}" "$(grep -E "^(# )?CONFIG_${d}[= ]" .config || echo '(not in .config)')"
+              done
+            exit 1
           done
 
       - name: Download sources
