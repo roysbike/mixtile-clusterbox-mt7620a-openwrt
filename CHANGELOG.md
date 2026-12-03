@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/clusterbox/bmc-selftest.sh`: read-only functional self-test
+  of a running BMC over SSH (services, kernel log, read-only SPI flash,
+  omi0 and every blade, fans, OCuLink mux, DHCP/DNS/time, logs, config
+  history and backup, rpcd backends of the web UI, update check, SSH and
+  login settings, web UI ports). Lab BMC on v0.4.7: 92 pass, 0 fail.
+- Weekly `upstream-watch` workflow with
+  `scripts/clusterbox/upstream-report.sh`: kernel version, new 25.12
+  point releases, core and feed commits since the firmware's base, the
+  ones naming a CVE or a security fix marked when the firmware ships the
+  package; the run fails when such an update waits.
+
 ## [0.4.7] - 2026-12-02
 
 v0.4.6 with updates through the GitHub API, ping as the default blade

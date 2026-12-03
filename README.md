@@ -363,6 +363,18 @@ ping -c3 10.20.0.<blade>
 If `omi-rc` cannot load, `/etc/init.d/openmiop` starts the helper
 instead: `pgrep -l openmiop-rc; tail /tmp/openmiop-rc.log`.
 
+**Full self-test** from a computer on the management network (SSH key
+login with passwordless `sudo`): services, kernel log, read-only SPI
+flash, omi0 and every blade (link, health check, ping, console), fans,
+OCuLink mux, DHCP, DNS, time, logs, configuration history and backup,
+the web UI's rpcd backends, the update check, SSH and login settings, the
+web UI ports. It changes nothing and touches no blade; run it while all
+blades are up:
+
+```sh
+./scripts/clusterbox/bmc-selftest.sh <ssh-host> [<bmc-address>]   # exit 1 on a FAIL
+```
+
 ## Known limitations
 
 * **Gateway speed:** the BMC forwards between the blades and the LAN with
@@ -385,7 +397,13 @@ GitHub Actions (`.github/workflows/clusterbox-firmware.yml`, self-hosted
 runner) builds the firmware for pull requests to `v120` and for `v*`
 tags, unpacks the image and checks its contents
 (`scripts/clusterbox/verify-firmware.sh`), and for a tag publishes the
-release with the Teleport agent. `.github/workflows/main.yml` is
+release with the Teleport agent. `.github/workflows/upstream-watch.yml`
+runs every Monday and reports what OpenWrt 25.12 has fixed since the
+firmware's base: kernel version, new point releases, core and feed
+commits, with the ones that name a CVE or a security fix and whether the
+firmware ships that package (`scripts/clusterbox/upstream-report.sh`,
+also runs locally). It fails when such an update waits, so GitHub mails
+the owner; syncing and releasing stay manual. `.github/workflows/main.yml` is
 Mixtile's original manual build. Locally:
 
 ```sh

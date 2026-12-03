@@ -1,0 +1,70 @@
+name: Upstream watch
+
+# Weekly: what OpenWrt 25.12 has fixed since the firmware's base (kernel,
+# point releases, core commits, packages and luci feeds), with the commits
+# that name a CVE or a security fix (scripts/clusterbox/upstream-report.sh).
+# The report is the run's summary and an artifact. The run fails when
+# something security-relevant for the firmware is waiting (a kernel
+# update, a new point release, a security commit for a shipped package),
+# so GitHub mails the repository owner; syncing and releasing stay manual.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: true
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (full history, no blobs)
+        uses: actions/checkout@v7
+        with:
+          ref: v120
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Package manifest of the latest release build
+        # firmware.manifest of the newest tag build's artifact (kept 90
+        # days); without it the report falls back to the board config.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --json tagName -q .tagName || true)
+          run=$(gh run list -w "ClusterBox firmware" -b "${tag}" -e push -s success -L 1 \
+            --json databaseId -q '.[0].databaseId' || true)
+          if [ -n "${run}" ] && gh run download "${run}" -n "clusterbox-firmware-${tag}" -D artifact; then
+            find artifact -name firmware.manifest -exec cp {} firmware.manifest \;
+          fi
+          ls -l firmware.manifest 2>/dev/null || echo "no manifest for ${tag:-?}"
+
+      - name: Report
+        id: report
+        run: |
+          set +e
+          ./scripts/clusterbox/upstream-report.sh firmware.manifest > upstream-report.md
+          rc=$?
+          set -e
+          cat upstream-report.md >> "${GITHUB_STEP_SUMMARY}"
+          echo "rc=${rc}" >> "${GITHUB_OUTPUT}"
+          case ${rc} in 0|10|20) ;; *) echo "::error::report failed (${rc})"; exit 1 ;; esac
+
+      - name: Upload the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: upstream-report
+          path: upstream-report.md
+
+      - name: Security-relevant updates waiting
+        if: steps.report.outputs.rc == '20'
+        run: |
+          echo "::error::Security-relevant OpenWrt 25.12 updates are not in the firmware yet (see the summary)."
+          exit 1
