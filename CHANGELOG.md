@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.8] - 2026-12-03
+
+v0.4.7 on the newest OpenWrt 25.12 branch: kernel 6.12.118, dnsmasq with
+the CVE-2026-93006..93011 fixes. Same BMC code.
+
+### Changed
+
+- OpenWrt base `6ad88cfb33` -> `19ebd58dc4` (after 25.12.6): kernel
+  6.12.116 -> 6.12.118, dnsmasq 2.93 with upstream's cherry-picked fixes
+  for CVE-2026-93006, -93007, -93008, -93009, -93011 and
+  CNVD-C-2026-590208.
+- Feeds at the `openwrt-25.12` heads of 2026-12-03 (packages
+  `f98706a1e4`, luci `3a0161e07f`); no security fix for a shipped
+  package among them.
+
 ### Added
 
 - `scripts/clusterbox/bmc-selftest.sh`: read-only functional self-test

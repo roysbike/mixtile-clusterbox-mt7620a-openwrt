@@ -1,4 +1,4 @@
 # Feeds of OpenWrt 25.12; only the ones the Cluster Box uses. Heads of the
-# openwrt-25.12 branches on 2026-11-21 (no v25.12.7 tag yet).
-src-git packages https://git.openwrt.org/feed/packages.git^70792587c1d0e22d0be73cc64b8fb1e2cd4722c9
-src-git luci https://git.openwrt.org/project/luci.git^92d84fc384f61a03313c137f9efd565c3cb013cc
+# openwrt-25.12 branches on 2026-12-03 (no v25.12.7 tag yet).
+src-git packages https://git.openwrt.org/feed/packages.git^f98706a1e482aa1c1b12c25ffe567a58725e4cf8
+src-git luci https://git.openwrt.org/project/luci.git^3a0161e07f48d4c80e618c5ab402e2477eb8b43c
